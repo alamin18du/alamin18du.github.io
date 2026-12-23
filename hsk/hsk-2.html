@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New HSK 2 – Interactive (200 Words)</title>
+<style>
+  body{font-family:"KaiTi","STKaiti","Noto Serif SC","Noto Sans Bengali",serif;background:#fafafa;margin:0;padding:20px;color:#222}
+  h1{font-family:sans-serif;margin:0 0 4px}
+  .sub{font-family:sans-serif;color:#666;margin-bottom:14px}
+  .bar{font-family:sans-serif;display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;position:sticky;top:0;background:#fafafa;padding:8px 0;z-index:5}
+  .bar button,.bar input{padding:8px 12px;border:1px solid #ccc;border-radius:8px;background:#fff;font-size:15px;cursor:pointer}
+  .bar input{cursor:text;flex:1;min-width:160px}
+  .grid{display:flex;flex-wrap:wrap;gap:10px}
+  .card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.12);padding:8px;cursor:pointer;text-align:center;min-width:70px;transition:transform .1s}
+  .card:hover{transform:translateY(-2px)}
+  .hz{display:flex;justify-content:center;gap:2px}
+  .hz span{font-size:34px;padding:2px 4px;border-radius:4px}
+  .c0{background:#fde2e2}.c1{background:#fff3c4}.c2{background:#dff3e0}.c3{background:#dde6fa}.c4{background:#ece2f7}
+  .info{display:none;font-family:sans-serif;margin-top:6px}
+  .card.open .info{display:block}
+  .py{color:#d6336c;font-size:15px}
+  .bn{font-family:"Noto Sans Bengali",sans-serif;font-size:14px;color:#1a5d2b;margin-top:2px}
+  .en{font-size:12px;color:#555}
+  .num{font-family:sans-serif;font-size:10px;color:#aaa;text-align:left}
+  footer{font-family:sans-serif;font-size:12px;color:#888;margin-top:20px}
+</style>
+</head>
+<body>
+<h1>New HSK 2</h1>
+<div class="sub">HSK 3.0 · ২০০টি শব্দ · শব্দে ক্লিক করলে পিনইন ও অর্থ দেখাবে</div>
+<div class="bar">
+  <button onclick="showAll(true)">সব দেখাও</button>
+  <button onclick="showAll(false)">সব লুকাও</button>
+  <button onclick="shuffle()">এলোমেলো</button>
+  <button onclick="render(data)">ক্রমানুসারে</button>
+  <input id="q" placeholder="খুঁজুন: হানজি / pinyin / বাংলা / English" oninput="search()">
+</div>
+<div class="grid" id="grid"></div>
+<footer>Words in official order: 《HSK考试大纲》(2025), Center for Language Education and Cooperation · Source list: cnvocab.com (CC BY-NC-SA 4.0)</footer>
+<script>
+const raw=`啊|a|আহ্‌, ও (বিস্ময়সূচক)|ah (particle)
+爱好|àihào|শখ|hobby
+白色|báisè|সাদা রং|white
+班|bān|ক্লাস, শ্রেণি|class
+帮|bāng|সাহায্য করা|to help
+帮忙|bāngmáng|সাহায্য করা|to help out
+包|bāo|ব্যাগ; মোড়ানো|bag; to wrap
+本子|běnzi|খাতা|notebook
+比|bǐ|তুলনায়, চেয়ে|than; compare
+笔|bǐ|কলম|pen
+别|bié|করো না; অন্য|don't; other
+不错|búcuò|বেশ ভালো|not bad, good
+不好意思|bù hǎoyìsi|দুঃখিত, লজ্জিত|sorry, embarrassed
+长|cháng|লম্বা|long
+车站|chēzhàn|স্টেশন|station, bus stop
+出|chū|বের হওয়া|to go out
+出国|chūguó|বিদেশে যাওয়া|go abroad
+出来|chūlái|বেরিয়ে আসা|come out
+出门|chūmén|বাইরে যাওয়া|go out
+出去|chūqù|বেরিয়ে যাওয়া|go out
+床|chuáng|বিছানা|bed
+词|cí|শব্দ|word
+次|cì|বার|time (measure)
+从|cóng|থেকে|from
+从小|cóngxiǎo|ছোটবেলা থেকে|since childhood
+错|cuò|ভুল|wrong
+打|dǎ|মারা; খেলা; ফোন করা|to hit; play; call
+打车|dǎchē|ট্যাক্সি নেওয়া|take a taxi
+打开|dǎkāi|খোলা|to open
+但|dàn|কিন্তু|but
+但是|dànshì|কিন্তু|but
+地|de|(ক্রিয়াবিশেষণ চিহ্ন)|adverbial particle
+得|de|(পরিপূরক চিহ্ন)|complement particle
+等|děng|অপেক্ষা করা|to wait
+地铁|dìtiě|মেট্রো রেল|subway
+点|diǎn|টা (সময়); বিন্দু|o'clock; dot
+懂|dǒng|বোঝা|to understand
+动|dòng|নড়া|to move
+饭馆|fànguǎn|রেস্তোরাঁ|restaurant
+飞|fēi|উড়া|to fly
+高|gāo|উঁচু, লম্বা|tall, high
+高中|gāozhōng|উচ্চ মাধ্যমিক স্কুল|high school
+告诉|gàosu|বলা, জানানো|to tell
+个子|gèzi|উচ্চতা|height, build
+跟|gēn|সাথে|with; follow
+公交车|gōngjiāochē|বাস|bus
+过|guò|পার হওয়া; কাটানো|to pass; spend
+过来|guòlái|এদিকে আসা|come over
+过年|guònián|নববর্ষ উদযাপন|celebrate New Year
+过去|guòqù|অতীত; ওদিকে যাওয়া|past; go over
+过|guo|(অভিজ্ঞতা চিহ্ন)|experience particle
+还是|háishi|নাকি; এখনো|or; still
+黑色|hēisè|কালো রং|black
+红茶|hóngchá|লাল চা (ব্ল্যাক টি)|black tea
+红色|hóngsè|লাল রং|red
+后面|hòumiàn|পেছনে|behind
+花|huā|ফুল|flower
+花|huā|খরচ করা|to spend
+画|huà|আঁকা; ছবি|to draw; painting
+坏|huài|খারাপ; নষ্ট|bad; broken
+回来|huílái|ফিরে আসা|come back
+回去|huíqù|ফিরে যাওয়া|go back
+机场|jīchǎng|বিমানবন্দর|airport
+机票|jīpiào|বিমানের টিকিট|plane ticket
+记得|jìde|মনে রাখা|to remember
+间|jiān|কক্ষ (গণনা)|room (measure)
+教|jiāo|শেখানো|to teach
+教室|jiàoshì|শ্রেণিকক্ষ|classroom
+介绍|jièshào|পরিচয় করানো|to introduce
+进|jìn|প্রবেশ করা|to enter
+进来|jìnlái|ভেতরে আসা|come in
+进去|jìnqù|ভেতরে যাওয়া|go in
+近|jìn|কাছে|near
+经常|jīngcháng|প্রায়ই|often
+酒店|jiǔdiàn|হোটেল|hotel
+就|jiù|তখনই; ঠিক|then; just
+咖啡|kāfēi|কফি|coffee
+开始|kāishǐ|শুরু করা|to begin
+开学|kāixué|স্কুল খোলা|school starts
+考|kǎo|পরীক্ষা দেওয়া|to take an exam
+考试|kǎoshì|পরীক্ষা|exam
+可能|kěnéng|সম্ভবত|maybe, possible
+裤子|kùzi|প্যান্ট|trousers
+快|kuài|দ্রুত|fast
+快乐|kuàilè|আনন্দিত|happy
+快要|kuàiyào|শীঘ্রই|about to
+篮球|lánqiú|বাস্কেটবল|basketball
+累|lèi|ক্লান্ত|tired
+离|lí|থেকে দূরে|away from
+里面|lǐmiàn|ভেতরে|inside
+楼|lóu|ভবন; তলা|building; floor
+路|lù|রাস্তা|road
+路上|lùshang|পথে|on the way
+旅游|lǚyóu|ভ্রমণ|to travel
+绿茶|lǜchá|গ্রিন টি|green tea
+绿色|lǜsè|সবুজ রং|green
+慢|màn|ধীর|slow
+没意思|méi yìsi|বিরক্তিকর|boring
+每|měi|প্রতি|every
+门|mén|দরজা|door
+门口|ménkǒu|দরজার সামনে|doorway
+门票|ménpiào|প্রবেশ টিকিট|admission ticket
+面|miàn|নুডলস; দিক|noodles; side
+名|míng|নাম|name
+拿|ná|ধরা, নেওয়া|to take, hold
+那么|nàme|ওইভাবে, এত|so, like that
+那样|nàyàng|ওরকম|that way
+奶茶|nǎichá|দুধ চা|milk tea
+奶奶|nǎinai|দাদি|grandmother (paternal)
+男孩儿|nánháir|ছেলে|boy
+鸟|niǎo|পাখি|bird
+女孩儿|nǚháir|মেয়ে|girl
+旁边|pángbiān|পাশে|beside
+跑|pǎo|দৌড়ানো|to run
+跑步|pǎobù|দৌড়ানো (ব্যায়াম)|to jog
+票|piào|টিকিট|ticket
+妻子|qīzi|স্ত্রী|wife
+起来|qǐlái|ওঠা|to get up
+前面|qiánmiàn|সামনে|in front
+晴|qíng|রৌদ্রোজ্জ্বল|sunny
+球|qiú|বল|ball
+让|ràng|করতে দেওয়া|to let
+肉|ròu|মাংস|meat
+商场|shāngchǎng|শপিং মল|mall
+上来|shànglái|উপরে আসা|come up
+上面|shàngmiàn|উপরে|above
+上去|shàngqù|উপরে যাওয়া|go up
+上网|shàngwǎng|ইন্টারনেট ব্যবহার|go online
+身体|shēntǐ|শরীর|body, health
+生日|shēngrì|জন্মদিন|birthday
+时|shí|সময়|time
+事情|shìqing|বিষয়, কাজ|matter, thing
+手|shǒu|হাত|hand
+手表|shǒubiǎo|হাতঘড়ি|watch
+书包|shūbāo|স্কুলব্যাগ|schoolbag
+舒服|shūfu|আরামদায়ক|comfortable
+送|sòng|উপহার দেওয়া; পৌঁছে দেওয়া|to give; see off
+虽然|suīrán|যদিও|although
+所以|suǒyǐ|তাই|so, therefore
+疼|téng|ব্যথা|to hurt
+踢|tī|লাথি মারা|to kick
+题|tí|প্রশ্ন|question
+条|tiáo|(লম্বা জিনিসের গণনা)|measure (long things)
+跳舞|tiàowǔ|নাচা|to dance
+头|tóu|মাথা|head
+外国|wàiguó|বিদেশ|foreign country
+外面|wàimiàn|বাইরে|outside
+完|wán|শেষ করা|to finish
+万|wàn|দশ হাজার|ten thousand
+网上|wǎngshang|অনলাইনে|online
+往|wǎng|দিকে|towards
+忘|wàng|ভুলে যাওয়া|to forget
+为什么|wèishénme|কেন|why
+位|wèi|জন (সম্মানসূচক)|measure (people, polite)
+希望|xīwàng|আশা করা|to hope
+洗|xǐ|ধোয়া|to wash
+洗手间|xǐshǒujiān|টয়লেট|restroom
+下来|xiàlái|নেমে আসা|come down
+下面|xiàmiàn|নিচে|below
+下去|xiàqù|নেমে যাওয়া|go down
+小孩儿|xiǎoháir|শিশু|child
+小时候|xiǎoshíhou|ছোটবেলায়|in childhood
+笑|xiào|হাসা|to laugh
+姓|xìng|পদবি|surname
+姓名|xìngmíng|পুরো নাম|full name
+颜色|yánsè|রং|color
+眼睛|yǎnjing|চোখ|eye
+药|yào|ওষুধ|medicine
+药店|yàodiàn|ফার্মেসি|pharmacy
+爷爷|yéye|দাদা|grandfather (paternal)
+一会儿|yíhuìr|একটু পরে|a moment
+一起|yìqǐ|একসাথে|together
+已经|yǐjīng|ইতিমধ্যে|already
+意思|yìsi|অর্থ|meaning
+因为|yīnwèi|কারণ|because
+阴|yīn|মেঘলা|cloudy
+游|yóu|সাঁতার কাটা|to swim
+游泳|yóuyǒng|সাঁতার|swimming
+有时|yǒushí|মাঝে মাঝে|sometimes
+有意思|yǒu yìsi|মজার|interesting
+右|yòu|ডান|right
+右边|yòubian|ডান দিকে|right side
+鱼|yú|মাছ|fish
+远|yuǎn|দূরে|far
+运动|yùndòng|ব্যায়াম, খেলাধুলা|sport, exercise
+站|zhàn|দাঁড়ানো; স্টেশন|to stand; station
+丈夫|zhàngfu|স্বামী|husband
+这么|zhème|এত, এভাবে|so, like this
+这样|zhèyàng|এরকম|this way
+着|zhe|(চলমান অবস্থা চিহ্ন)|continuous particle
+正|zhèng|ঠিক এখন|just, right now
+周|zhōu|সপ্তাহ|week
+准备|zhǔnbèi|প্রস্তুতি নেওয়া|to prepare
+自己|zìjǐ|নিজে|oneself
+走|zǒu|হাঁটা; চলে যাওয়া|to walk; leave
+走路|zǒulù|হেঁটে যাওয়া|to walk
+足球|zúqiú|ফুটবল|football
+最|zuì|সবচেয়ে|most
+左|zuǒ|বাম|left
+左边|zuǒbian|বাম দিকে|left side`;
+const data=raw.split("\n").map((l,i)=>{const[h,p,b,e]=l.split("|");return{n:i+1,h,p,b,e}});
+const grid=document.getElementById("grid");
+function render(list){
+  grid.innerHTML="";
+  list.forEach(w=>{
+    const c=document.createElement("div");c.className="card";
+    const hz=[...w.h].map((ch,k)=>`<span class="c${(w.n+k)%5}">${ch}</span>`).join("");
+    c.innerHTML=`<div class="num">${w.n}</div><div class="hz">${hz}</div><div class="info"><div class="py">${w.p}</div><div class="bn">${w.b}</div><div class="en">${w.e}</div></div>`;
+    c.onclick=()=>c.classList.toggle("open");
+    grid.appendChild(c);
+  });
+}
+function showAll(s){document.querySelectorAll(".card").forEach(c=>c.classList.toggle("open",s))}
+function shuffle(){render([...data].sort(()=>Math.random()-.5))}
+function search(){const q=document.getElementById("q").value.trim().toLowerCase();
+  render(!q?data:data.filter(w=>(w.h+w.p+w.b+w.e).toLowerCase().includes(q)))}
+render(data);
+</script>
+</body>
+</html>
